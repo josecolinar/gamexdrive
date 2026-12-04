@@ -68,8 +68,8 @@
 <div class="wrap">
   <div id="login" class="login" hidden>
     <h1>GAMEX<span>DRIVE</span> · Inventario del evento</h1>
-    <p>Usa la misma clave del admin. Cada persona pone su nombre para saber quién vendió qué.</p>
-    <input id="nombre" placeholder="Tu nombre (ej: Jose, Ana)" maxlength="30" autocomplete="off">
+    <p>Entra con tu usuario y clave. El usuario sale junto a cada venta.</p>
+    <input id="nombre" placeholder="Usuario (ej: jc, santi)" maxlength="30" autocomplete="off">
     <input id="clave" type="password" placeholder="Clave" autocomplete="current-password">
     <button class="rojo" id="entrar">Entrar</button>
     <div class="msg" id="msg"></div>
@@ -176,8 +176,8 @@ async function sync(){
   if(syncing || !CLAVE) return; syncing = true;
   try{
     const r = dirty
-      ? await fetch(`${location.origin}/feria/sync?e=${EVENTO}`, {method:"POST", headers:{"Content-Type":"application/json", "X-Clave":CLAVE}, body:JSON.stringify({dev:DEV, nombre:NOMBRE, movs:MINE})})
-      : await fetch(`${location.origin}/feria/estado?e=${EVENTO}`, {headers:{"X-Clave":CLAVE}, cache:"no-store"});
+      ? await fetch(`${location.origin}/feria/sync?e=${EVENTO}`, {method:"POST", headers:{"Content-Type":"application/json", "X-Clave":CLAVE, "X-Usuario":NOMBRE}, body:JSON.stringify({dev:DEV, nombre:NOMBRE, movs:MINE})})
+      : await fetch(`${location.origin}/feria/estado?e=${EVENTO}`, {headers:{"X-Clave":CLAVE, "X-Usuario":NOMBRE}, cache:"no-store"});
     if(r.status === 401){ online = false; LS.set("gx_admin", ""); return salir("La clave ya no es válida."); }
     if(!r.ok) throw new Error(r.status);
     const j = await r.json();
@@ -341,11 +341,11 @@ function salir(m){ CLAVE = ""; LS.set("gx_admin", ""); $("app").hidden = true; $
 
 async function entrar(){
   const nombre = $("nombre").value.trim(), clave = $("clave").value.trim();
-  if(!nombre || !clave) return $("msg").textContent = "Pon tu nombre y la clave.";
+  if(!nombre || !clave) return $("msg").textContent = "Pon tu usuario y la clave.";
   $("msg").textContent = "Entrando…";
   try{
-    const r = await fetch(`${location.origin}/feria/estado?e=${EVENTO}`, {headers:{"X-Clave":clave}, cache:"no-store"});
-    if(r.status === 401) return $("msg").textContent = "Clave incorrecta.";
+    const r = await fetch(`${location.origin}/feria/estado?e=${EVENTO}`, {headers:{"X-Clave":clave, "X-Usuario":nombre}, cache:"no-store"});
+    if(r.status === 401) return $("msg").textContent = "Usuario o clave incorrectos.";
     if(!r.ok) return $("msg").textContent = "No pude conectar con el servidor (" + r.status + ").";
     NOMBRE = nombre; CLAVE = clave; LS.set("gx_admin", clave); LS.set("gx_feria_nombre", nombre);
     OTROS = (await r.json()).devs || {};

@@ -51,7 +51,7 @@ export default {
     const cors = {
       "Access-Control-Allow-Origin": permitido ? (origin || url.origin) : ORIGENES[0],
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-Clave",
+      "Access-Control-Allow-Headers": "Content-Type, X-Clave, X-Usuario",
       "Vary": "Origin",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -252,6 +252,22 @@ async function adminVentas(url, request, env, cors) {
   return json({ dias }, privado);
 }
 
+/* Usuarios del inventario del evento: solo sirven para /feria/* (no dan acceso al admin ni a las estadísticas).
+   Se guarda el hash SHA-256 de "gx-feria:usuario:clave", no la clave. Tu clave maestra (STATS_CLAVE) también entra. */
+const USUARIOS_FERIA = {
+  jc: "03a1548248bf907177b53a5141d789c9c43bf83f53ca4e55b75a93cd8fae4535",
+  santi: "216b117fa2cd3875998726caab644ccc9bff35ca78d8cb929c6ea65d9b99c2b5",
+};
+async function feriaAutorizado(request, env) {
+  if (claveOk(request, env)) return true;
+  const u = (request.headers.get("X-Usuario") || "").trim().toLowerCase();
+  const c = request.headers.get("X-Clave") || "";
+  if (!USUARIOS_FERIA[u] || !c) return false;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`gx-feria:${u}:${c}`));
+  const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hex === USUARIOS_FERIA[u];
+}
+
 /* ---------------- Inventario del evento (feria) ----------------
    Cada dispositivo guarda SOLO su propia lista de movimientos (clave feria:EVENTO:dev:ID), así dos personas
    nunca se pisan. La página suma los movimientos de todos. Los movimientos nunca se borran: anular = otro movimiento. */
@@ -270,7 +286,7 @@ async function feriaLeer(env, ev) {
 
 async function feriaEstado(url, request, env, cors) {
   const privado = { ...cors, "Cache-Control": "no-store" };
-  if (!claveOk(request, env)) return json({ error: "Clave incorrecta" }, privado, 401);
+  if (!(await feriaAutorizado(request, env))) return json({ error: "Clave incorrecta" }, privado, 401);
   if (!env.VISITAS) return json({ error: "Falta conectar el KV 'VISITAS'" }, privado, 500);
   const ev = idSeguro(url.searchParams.get("e"), 40) || "evento";
   return json({ devs: await feriaLeer(env, ev), ahora: Date.now() }, privado);
@@ -278,7 +294,7 @@ async function feriaEstado(url, request, env, cors) {
 
 async function feriaSync(url, request, env, cors) {
   const privado = { ...cors, "Cache-Control": "no-store" };
-  if (!claveOk(request, env)) return json({ error: "Clave incorrecta" }, privado, 401);
+  if (!(await feriaAutorizado(request, env))) return json({ error: "Clave incorrecta" }, privado, 401);
   if (!env.VISITAS) return json({ error: "Falta conectar el KV 'VISITAS'" }, privado, 500);
   const ev = idSeguro(url.searchParams.get("e"), 40) || "evento";
   const b = await request.json().catch(() => ({}));
