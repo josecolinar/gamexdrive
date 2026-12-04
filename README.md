@@ -8,6 +8,7 @@ Web: https://gamexdrive.work/
 - `clientes/` — fotos y videos de clientes; la web los muestra solos en la sección "Clientes".
 - `img/` — logo, íconos, imagen para compartir (`og.jpg`) y **códigos QR** (`qr-gamexdrive.png`, `qr-tarjeta-gamexdrive.png`).
 - `stats.html` — estadísticas privadas (visitas, de dónde llegan, pedidos, productos más vistos). Pide tu clave.
+- `evento-inventario.html` — inventario y ventas del stand en eventos (celular, privado, sincronizado entre todos con la clave del admin). Para un evento nuevo cambia `EVENTO` al inicio del script.
 - `worker-gamexdrive-api.js` — Cloudflare Worker (se publica aparte): tasa BCV propia, visitas y estadísticas.
 - `herramientas/ofertas-del-mes.mjs` — muestra las ofertas del mes (`node herramientas/ofertas-del-mes.mjs`).
 

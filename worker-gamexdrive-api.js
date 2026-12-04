@@ -65,6 +65,8 @@ export default {
       if (url.pathname === "/inventario") return await inventario(env, cors);
       if (url.pathname === "/admin/stock" && request.method === "POST") return await adminStock(request, env, cors);
       if (url.pathname === "/admin/ventas") return await adminVentas(url, request, env, cors);
+      if (url.pathname === "/feria/estado") return await feriaEstado(url, request, env, cors);
+      if (url.pathname === "/feria/sync" && request.method === "POST") return await feriaSync(url, request, env, cors);
       // Cualquier otra ruta: la web (cuando el worker se publica junto con los archivos)
       if (env.ASSETS) return env.ASSETS.fetch(request);
       if (url.pathname === "/") return await tasa(ctx, cors);
@@ -248,6 +250,65 @@ async function adminVentas(url, request, env, cors) {
     dias.push({ fecha, ventas });
   }
   return json({ dias }, privado);
+}
+
+/* ---------------- Inventario del evento (feria) ----------------
+   Cada dispositivo guarda SOLO su propia lista de movimientos (clave feria:EVENTO:dev:ID), así dos personas
+   nunca se pisan. La página suma los movimientos de todos. Los movimientos nunca se borran: anular = otro movimiento. */
+const TIPOS_MOV = new Set(["ajuste", "venta", "anula"]);
+const idSeguro = (v, max) => String(v ?? "").replace(/[^\w.-]/g, "").slice(0, max);
+
+async function feriaLeer(env, ev) {
+  const devs = (await env.VISITAS.get(`feria:${ev}:devs`, "json")) || [];
+  const out = {};
+  await Promise.all(devs.map(async (id) => {
+    const d = await env.VISITAS.get(`feria:${ev}:dev:${id}`, "json");
+    if (d) out[id] = d;
+  }));
+  return out;
+}
+
+async function feriaEstado(url, request, env, cors) {
+  const privado = { ...cors, "Cache-Control": "no-store" };
+  if (!claveOk(request, env)) return json({ error: "Clave incorrecta" }, privado, 401);
+  if (!env.VISITAS) return json({ error: "Falta conectar el KV 'VISITAS'" }, privado, 500);
+  const ev = idSeguro(url.searchParams.get("e"), 40) || "evento";
+  return json({ devs: await feriaLeer(env, ev), ahora: Date.now() }, privado);
+}
+
+async function feriaSync(url, request, env, cors) {
+  const privado = { ...cors, "Cache-Control": "no-store" };
+  if (!claveOk(request, env)) return json({ error: "Clave incorrecta" }, privado, 401);
+  if (!env.VISITAS) return json({ error: "Falta conectar el KV 'VISITAS'" }, privado, 500);
+  const ev = idSeguro(url.searchParams.get("e"), 40) || "evento";
+  const b = await request.json().catch(() => ({}));
+  const dev = idSeguro(b.dev, 40);
+  if (!dev) return json({ error: "Falta el dispositivo" }, privado, 400);
+  const entrantes = (Array.isArray(b.movs) ? b.movs : []).slice(0, 5000).map((m) => ({
+    id: idSeguro(m.id, 50),
+    t: Number(m.t) || Date.now(),
+    tipo: TIPOS_MOV.has(m.tipo) ? m.tipo : "ajuste",
+    pid: idSeguro(m.pid, 30),
+    n: Math.trunc(Number(m.n)) || 0,
+    precio: Math.round((Number(m.precio) || 0) * 100) / 100,
+    pago: String(m.pago || "").slice(0, 30),
+    nota: String(m.nota || "").slice(0, 120),
+    ref: idSeguro(m.ref, 50),
+  })).filter((m) => m.id);
+  const clave = `feria:${ev}:dev:${dev}`;
+  const previo = (await env.VISITAS.get(clave, "json")) || { movs: [] };
+  // Unión por id (nunca se pierde nada aunque un teléfono haya borrado sus datos)
+  const mapa = new Map((previo.movs || []).map((m) => [m.id, m]));
+  let cambio = false;
+  for (const m of entrantes) { if (!mapa.has(m.id)) cambio = true; mapa.set(m.id, m); }
+  const nombre = String(b.nombre || previo.nombre || "").slice(0, 30);
+  if (cambio || nombre !== previo.nombre) {
+    await env.VISITAS.put(clave, JSON.stringify({ nombre, movs: [...mapa.values()].sort((a, c) => a.t - c.t) }));
+  }
+  const claveDevs = `feria:${ev}:devs`;
+  const devs = (await env.VISITAS.get(claveDevs, "json")) || [];
+  if (!devs.includes(dev)) { devs.push(dev); await env.VISITAS.put(claveDevs, JSON.stringify(devs)); }
+  return json({ devs: await feriaLeer(env, ev), ahora: Date.now() }, privado);
 }
 
 /* ---------------- Utilidades ---------------- */

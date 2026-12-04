@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>Gamexdrive · Inventario del evento</title>
+<link rel="icon" type="image/png" href="img/favicon-32.png">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#0a0a0a;--panel:#141414;--panel2:#1c1c1c;--line:#262626;--muted:#a3a3a3;--red:#ff1a1a;--ok:#16a34a}
+  body{background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.35;padding-bottom:84px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 .9rem}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:.7rem 0 .5rem;border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  h1{font-size:1rem} h1 span{color:var(--red)}
+  .sync{font-size:.75rem;color:var(--muted);text-align:right}
+  .sync b{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#777;margin-right:.3rem}
+  .sync.ok b{background:#22c55e} .sync.pend b{background:#f59e0b} .sync.off b{background:var(--red)}
+  input,select{font:inherit;color:#fff;background:var(--panel2);border:1px solid #2a2a2a;border-radius:10px;padding:.65rem .8rem;width:100%}
+  button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:.6rem .9rem;cursor:pointer;color:#fff;background:#2a2a2a}
+  button.rojo{background:var(--red)} button.verde{background:var(--ok)} button:disabled{opacity:.4}
+  .chips{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem 0 .1rem;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:none;padding:.35rem .7rem;font-size:.82rem;background:var(--panel2)} .chips button.on{background:var(--red)}
+  .login{display:grid;gap:.6rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin:1rem 0}
+  .login p{color:var(--muted);font-size:.85rem}
+  .msg{color:#ff8a8a;min-height:1.2em;font-size:.88rem;margin:.4rem 0}
+  .item{display:grid;grid-template-columns:52px 1fr auto;gap:.7rem;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.55rem;margin:.5rem 0}
+  .item img{width:52px;height:52px;border-radius:9px;object-fit:cover;background:var(--panel2)}
+  .nom{font-size:.9rem;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .meta{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+  .q{font-weight:800;font-size:1.15rem;text-align:center;min-width:3.2rem;border-radius:10px;padding:.35rem .4rem;background:#14532d;color:#86efac}
+  .q small{display:block;font-size:.6rem;font-weight:600;opacity:.8}
+  .q.poco{background:#713f12;color:#fde68a} .q.no{background:#7f1d1d;color:#fecaca}
+  .cols{display:flex;gap:.35rem}
+  .cols .q{background:var(--panel2);color:#fff;font-size:1rem}
+  .cols .q.rest{background:#14532d;color:#86efac} .cols .q.rest.poco{background:#713f12;color:#fde68a} .cols .q.rest.no{background:#7f1d1d;color:#fecaca}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#0f0f0f;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+  nav button{background:none;border-radius:0;padding:.7rem .2rem;font-size:.78rem;color:var(--muted)} nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--red)}
+  nav button span{display:block;font-size:1.15rem}
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
+  .sheet-bg.on{display:flex}
+  .sheet{background:var(--panel);border-radius:18px 18px 0 0;width:100%;max-width:760px;padding:1rem .9rem calc(1rem + env(safe-area-inset-bottom));display:grid;gap:.7rem;max-height:92vh;overflow:auto}
+  .sheet h3{font-size:1rem}
+  .row{display:flex;gap:.5rem;align-items:center} .row>*{flex:1}
+  .step{display:flex;align-items:center;gap:.6rem} .step button{width:3rem;font-size:1.3rem;flex:none} .step input{text-align:center;font-size:1.2rem;font-weight:800}
+  label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .total{font-size:1.4rem;font-weight:800;text-align:right}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.7rem 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.7rem}
+  .card b{display:block;font-size:1.4rem} .card span{font-size:.75rem;color:var(--muted);text-transform:uppercase}
+  h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.6px;color:#bbb;margin:1.1rem 0 .4rem}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.85rem}
+  th,td{padding:.45rem .6rem;text-align:left;border-bottom:1px solid #222} th{background:var(--panel2);color:var(--muted);font-size:.68rem;text-transform:uppercase}
+  td.n,th.n{text-align:right}
+  .venta{display:grid;grid-template-columns:1fr auto;gap:.2rem .6rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem;margin:.4rem 0;font-size:.85rem}
+  .venta.anu{opacity:.45;text-decoration:line-through}
+  .venta small{color:var(--muted)} .venta button{padding:.3rem .6rem;font-size:.75rem;grid-row:1/3;grid-column:2;align-self:center}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#222;border:1px solid #333;border-radius:12px;padding:.6rem .9rem;z-index:30;display:none;gap:.8rem;align-items:center;font-size:.88rem;width:calc(100% - 1.6rem);max-width:520px;justify-content:space-between}
+  .toast.on{display:flex} .toast button{padding:.3rem .7rem;font-size:.8rem;background:var(--red)}
+  .hint{color:var(--muted);font-size:.8rem;margin:.6rem 0}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login" class="login" hidden>
+    <h1>GAMEX<span>DRIVE</span> · Inventario del evento</h1>
+    <p>Usa la misma clave del admin. Cada persona pone su nombre para saber quién vendió qué.</p>
+    <input id="nombre" placeholder="Tu nombre (ej: Jose, Ana)" maxlength="30" autocomplete="off">
+    <input id="clave" type="password" placeholder="Clave" autocomplete="current-password">
+    <button class="rojo" id="entrar">Entrar</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <div class="top">
+        <h1>GAMEX<span>DRIVE</span> · <span style="color:#fff" id="evTitulo"></span></h1>
+        <div class="sync" id="sync"><b></b><span id="syncTxt">…</span></div>
+      </div>
+      <div id="barra">
+        <input id="q" type="search" placeholder="Buscar producto…" style="margin-top:.5rem">
+        <div class="chips" id="chips"></div>
+      </div>
+    </header>
+
+    <section id="tVender"></section>
+    <section id="tStock" hidden></section>
+    <section id="tVentas" hidden></section>
+    <section id="tCierre" hidden></section>
+  </div>
+</div>
+
+<nav id="nav" hidden>
+  <button data-t="Vender" class="on"><span>🛒</span>Vender</button>
+  <button data-t="Stock"><span>📦</span>Stock</button>
+  <button data-t="Ventas"><span>🧾</span>Ventas</button>
+  <button data-t="Cierre"><span>📊</span>Resumen</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn">Deshacer</button></div>
+
+<script>
+/* ============ Configuración ============ */
+const EVENTO = "gambare-2026-12-05";            // cambia esto para empezar un evento nuevo (stock y ventas en cero)
+const EVENTO_NOMBRE = "Gambare Fest";
+const BCV = 1.12;                               // precio a tasa BCV = precio en divisas × 1,12 (igual que la web)
+const PAGOS = ["Divisas efectivo", "Zelle", "Pago móvil", "Otro"];
+const REGALO = { id:"regalo", nombre:"Mini regalo (llavero Game Boy Color)", cat:"Regalos", precio:0, fotos:[] };
+
+/* ============ Utilidades ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = n => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+const hora = t => new Date(t).toLocaleTimeString("es-VE", {hour:"2-digit", minute:"2-digit"});
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const K_MINE = "gx_feria_" + EVENTO;
+let CLAVE = LS.get("gx_admin", ""), NOMBRE = LS.get("gx_feria_nombre", "");
+let DEV = LS.get("gx_feria_dev", ""); if(!DEV){ DEV = "d" + Math.random().toString(36).slice(2, 9); LS.set("gx_feria_dev", DEV); }
+let PRODUCTOS = [], MINE = LS.get(K_MINE, []), OTROS = {}, dirty = LS.get(K_MINE + "_dirty", false);
+let tab = "Vender", filtro = null, ultimoOk = 0, online = true;
+
+/* ============ Catálogo (se lee de index.html, igual que admin.html) ============ */
+async function cargarCatalogo(){
+  try{
+    const html = await (await fetch("index.html", {cache:"no-store"})).text();
+    const ini = html.indexOf("const PRODUCTOS = ["), fin = html.indexOf("\n];", ini);
+    if(ini < 0 || fin < 0) throw new Error("catálogo no encontrado");
+    const arr = new Function("return " + html.slice(ini + "const PRODUCTOS = ".length, fin + 2))();
+    PRODUCTOS = arr.filter(p => !p.pausado).map(p => ({id:String(p.id), nombre:p.nombre, cat:p.cat, precio:Number(p.precio) || 0, fotos:p.fotos || (p.img ? [p.img] : [])}));
+    LS.set("gx_feria_cat", PRODUCTOS);
+  }catch(e){ PRODUCTOS = LS.get("gx_feria_cat", []); if(!PRODUCTOS.length) throw e; }
+  PRODUCTOS.push(REGALO);
+}
+
+/* ============ Movimientos y cálculo ============
+   Cada movimiento: {id, t, tipo: ajuste|venta|anula, pid, n, precio, pago, nota, ref, por}
+   ajuste: n con signo (+ lleva/repone, − baja). venta: n unidades × precio. anula: ref = id del movimiento anulado. */
+function todos(){
+  const all = [...MINE.map(m => ({...m, por:NOMBRE || "yo", dev:DEV}))];
+  for(const [d, v] of Object.entries(OTROS)) if(d !== DEV) for(const m of (v.movs || [])) all.push({...m, por:v.nombre || "?", dev:d});
+  const ids = new Set(all.map(m => m.id)), vistos = new Set();
+  return all.filter(m => !vistos.has(m.id) && vistos.add(m.id)).sort((a, b) => a.t - b.t);
+}
+function calcular(){
+  const movs = todos(), anul = new Set(movs.filter(m => m.tipo === "anula").map(m => m.ref));
+  const S = {}; // pid → {llevado, vendido, ingreso}
+  const get = id => S[id] || (S[id] = {llevado:0, vendido:0, ingreso:0});
+  for(const m of movs){
+    if(m.tipo === "anula" || anul.has(m.id)) continue;
+    const s = get(m.pid);
+    if(m.tipo === "ajuste") s.llevado += m.n;
+    else if(m.tipo === "venta"){ s.vendido += m.n; s.ingreso += m.n * m.precio; }
+  }
+  return {S, movs, anul};
+}
+const quedan = (S, id) => { const s = S[id]; return s ? s.llevado - s.vendido : 0; };
+
+function nuevoMov(o){
+  const m = {id:DEV + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t:Date.now(), tipo:"ajuste", pid:"", n:0, precio:0, pago:"", nota:"", ref:"", ...o};
+  MINE.push(m); LS.set(K_MINE, MINE); marcarSucio(); render(); programarSync(600); return m;
+}
+function marcarSucio(){ dirty = true; LS.set(K_MINE + "_dirty", true); pintarSync(); }
+
+/* ============ Sincronización ============ */
+let tSync = null, syncing = false;
+function programarSync(ms){ clearTimeout(tSync); tSync = setTimeout(sync, ms); }
+async function sync(){
+  if(syncing || !CLAVE) return; syncing = true;
+  try{
+    const r = dirty
+      ? await fetch(`${location.origin}/feria/sync?e=${EVENTO}`, {method:"POST", headers:{"Content-Type":"application/json", "X-Clave":CLAVE}, body:JSON.stringify({dev:DEV, nombre:NOMBRE, movs:MINE})})
+      : await fetch(`${location.origin}/feria/estado?e=${EVENTO}`, {headers:{"X-Clave":CLAVE}, cache:"no-store"});
+    if(r.status === 401){ online = false; LS.set("gx_admin", ""); return salir("La clave ya no es válida."); }
+    if(!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    OTROS = j.devs || {};
+    // si este teléfono perdió datos, recuperamos lo que el servidor tenía de él
+    const propio = OTROS[DEV];
+    if(propio){ const ids = new Set(MINE.map(m => m.id)); let nuevo = false; for(const m of propio.movs || []) if(!ids.has(m.id)){ MINE.push(m); nuevo = true; } if(nuevo){ MINE.sort((a, b) => a.t - b.t); LS.set(K_MINE, MINE); } }
+    dirty = false; LS.set(K_MINE + "_dirty", false); online = true; ultimoOk = Date.now();
+    render();
+  }catch(e){ online = false; }
+  finally{ syncing = false; pintarSync(); }
+}
+function pintarSync(){
+  const el = $("sync"); if(!el) return;
+  const cls = !online ? "off" : dirty ? "pend" : "ok";
+  el.className = "sync " + cls;
+  $("syncTxt").textContent = !online ? (dirty ? "Sin señal · guardado en este teléfono" : "Sin señal") : dirty ? "Enviando…" : "Sincronizado " + hora(ultimoOk || Date.now());
+}
+setInterval(() => { if(!document.hidden && CLAVE && $("app") && !$("app").hidden) sync(); }, 15000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) sync(); });
+window.addEventListener("online", () => sync());
+
+/* ============ Pantallas ============ */
+function foto(p){ return (p.fotos && p.fotos[0]) || "img/icon-192.png"; }
+function cats(){ return ["En stand", "Todos", "Agotados", ...new Set(PRODUCTOS.map(p => p.cat))]; }
+function listaFiltrada(S){
+  const q = $("q").value.trim().toLowerCase();
+  return PRODUCTOS.filter(p => {
+    if(q && !p.nombre.toLowerCase().includes(q)) return false;
+    const r = quedan(S, p.id), llev = (S[p.id] || {}).llevado || 0;
+    if(filtro === "En stand") return r > 0;
+    if(filtro === "Agotados") return llev > 0 && r <= 0;
+    if(filtro === "Todos") return true;
+    return p.cat === filtro;
+  }).sort((a, b) => a.nombre.localeCompare(b.nombre));
+}
+function qClase(r){ return r <= 0 ? "no" : r <= 2 ? "poco" : ""; }
+
+function render(){
+  if(!$("app") || $("app").hidden) return;
+  const C = calcular();
+  if(filtro === null) filtro = C.movs.some(m => m.tipo === "ajuste") ? "En stand" : "Todos";
+  $("chips").innerHTML = cats().map(c => `<button data-c="${esc(c)}" class="${c === filtro ? "on" : ""}">${esc(c)}</button>`).join("");
+  $("barra").hidden = !(tab === "Vender" || tab === "Stock");
+  for(const t of ["Vender", "Stock", "Ventas", "Cierre"]) $("t" + t).hidden = t !== tab;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  if(tab === "Vender") pintarVender(C); else if(tab === "Stock") pintarStock(C); else if(tab === "Ventas") pintarVentas(C); else pintarCierre(C);
+  pintarSync();
+}
+function pintarVender(C){
+  const ps = listaFiltrada(C.S);
+  $("tVender").innerHTML = ps.map(p => { const r = quedan(C.S, p.id);
+    return `<div class="item" data-v="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta">${usd(p.precio)} · ${esc(p.cat)}</div></div><div class="q ${qClase(r)}">${r}<small>quedan</small></div></div>`; }).join("")
+    || `<p class="hint">Nada en esta vista. Si aún no cargaste el stock del evento, ve a <b>Stock</b> y pon cuántas unidades llevas de cada producto (o usa el filtro «Todos»).</p>`;
+}
+function pintarStock(C){
+  const ps = listaFiltrada(C.S);
+  $("tStock").innerHTML = `<p class="hint">Toca un producto para fijar cuántas unidades llevas, reponer o dar de baja.</p>` + ps.map(p => { const s = C.S[p.id] || {llevado:0, vendido:0}, r = s.llevado - s.vendido;
+    return `<div class="item" data-s="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta">${esc(p.cat)} · ${usd(p.precio)}</div></div><div class="cols"><div class="q">${s.llevado}<small>llevo</small></div><div class="q">${s.vendido}<small>vendí</small></div><div class="q rest ${qClase(r)}">${r}<small>quedan</small></div></div></div>`; }).join("");
+}
+function pintarVentas(C){
+  const v = C.movs.filter(m => m.tipo === "venta").reverse();
+  $("tVentas").innerHTML = `<div class="chips" style="margin-top:.6rem"><button id="csv">⬇ Descargar CSV</button></div>` + (v.map(m => {
+    const p = PRODUCTOS.find(x => x.id === m.pid), a = C.anul.has(m.id);
+    return `<div class="venta ${a ? "anu" : ""}"><div>${esc(p ? p.nombre : m.pid)}</div>${a ? "" : `<button data-anular="${esc(m.id)}">Anular</button>`}<small>${hora(m.t)} · ${m.n} × ${usd(m.precio)} = <b>${usd(m.n * m.precio)}</b> · ${esc(m.pago)} · ${esc(m.por)}${m.nota ? " · " + esc(m.nota) : ""}</small></div>`; }).join("") || `<p class="hint">Aún no hay ventas.</p>`);
+}
+function resumen(C){
+  const vs = C.movs.filter(m => m.tipo === "venta" && !C.anul.has(m.id) && m.pid !== REGALO.id);
+  const sum = (arr, k) => arr.reduce((a, m) => a + k(m), 0);
+  const por = f => { const o = {}; for(const m of vs){ const k = f(m); (o[k] = o[k] || {n:0, t:0, k}); o[k].n += m.n; o[k].t += m.n * m.precio; } return Object.values(o).sort((a, b) => b.t - a.t); };
+  let valor = 0, uds = 0; for(const p of PRODUCTOS){ const r = quedan(C.S, p.id); if(r > 0 && p.id !== REGALO.id){ valor += r * p.precio; uds += r; } }
+  const regalos = C.S[REGALO.id] || {llevado:0, vendido:0};
+  return {total:sum(vs, m => m.n * m.precio), uds:sum(vs, m => m.n), tickets:vs.length, pago:por(m => m.pago || "—"), quien:por(m => m.por), valor, udsRest:uds, regalos};
+}
+function pintarCierre(C){
+  const R = resumen(C), fila = (arr) => arr.map(x => `<tr><td>${esc(x.k)}</td><td class="n">${x.n}</td><td class="n">${usd(x.t)}</td></tr>`).join("") || `<tr><td colspan="3" style="color:#777">—</td></tr>`;
+  const top = PRODUCTOS.filter(p => p.id !== REGALO.id && (C.S[p.id] || {}).vendido).sort((a, b) => C.S[b.id].vendido - C.S[a.id].vendido).slice(0, 8);
+  $("tCierre").innerHTML = `
+    <div class="cards"><div class="card"><span>Vendido</span><b>${usd(R.total)}</b></div><div class="card"><span>Unidades vendidas</span><b>${R.uds}</b></div>
+      <div class="card"><span>Ventas</span><b>${R.tickets}</b></div><div class="card"><span>Stock restante (precio)</span><b>${usd(R.valor)}</b></div></div>
+    <p class="hint">Quedan ${R.udsRest} unidades en el stand · Mini regalos: ${R.regalos.llevado - R.regalos.vendido} de ${R.regalos.llevado} (entregados ${R.regalos.vendido}).</p>
+    <h2>Por forma de pago</h2><table><thead><tr><th>Pago</th><th class="n">Uds</th><th class="n">Total</th></tr></thead><tbody>${fila(R.pago)}</tbody></table>
+    <h2>Por persona</h2><table><thead><tr><th>Quién</th><th class="n">Uds</th><th class="n">Total</th></tr></thead><tbody>${fila(R.quien)}</tbody></table>
+    <h2>Más vendidos</h2><table><thead><tr><th>Producto</th><th class="n">Uds</th><th class="n">Total</th></tr></thead><tbody>${top.map(p => `<tr><td>${esc(p.nombre)}</td><td class="n">${C.S[p.id].vendido}</td><td class="n">${usd(C.S[p.id].ingreso)}</td></tr>`).join("") || `<tr><td colspan="3" style="color:#777">—</td></tr>`}</tbody></table>
+    <div class="chips" style="margin:1rem 0"><button id="copiar" class="rojo">📋 Copiar resumen</button><button id="csv2">⬇ CSV de ventas</button><button id="salir">Cerrar sesión</button></div>`;
+}
+
+/* ============ Hojas (vender / ajustar stock) ============ */
+function abrirSheet(html){ $("sheet").innerHTML = html; $("sheetBg").classList.add("on"); }
+function cerrarSheet(){ $("sheetBg").classList.remove("on"); }
+$("sheetBg").addEventListener("click", e => { if(e.target.id === "sheetBg") cerrarSheet(); });
+
+function hojaVenta(id){
+  const C = calcular(), p = PRODUCTOS.find(x => x.id === id), r = quedan(C.S, id);
+  let pago = LS.get("gx_feria_pago", PAGOS[0]); if(!PAGOS.includes(pago)) pago = PAGOS[0];
+  const precioBase = pg => p.id === REGALO.id ? 0 : Math.round(p.precio * (pg === "Pago móvil" ? BCV : 1) * 100) / 100;
+  abrirSheet(`<h3>${esc(p.nombre)}</h3><div class="meta">Quedan ${r} · precio ${usd(p.precio)} divisas${p.id === REGALO.id ? "" : " · " + usd(p.precio * BCV) + " a tasa BCV"}</div>
+    <label>Cantidad</label><div class="step"><button id="m">−</button><input id="n" type="number" inputmode="numeric" min="1" value="1"><button id="mas">+</button></div>
+    <label>Precio por unidad ($)</label><input id="pr" type="number" inputmode="decimal" step="0.01" value="${precioBase(pago)}">
+    <label>Forma de pago</label><div class="chips" id="pagos" style="flex-wrap:wrap">${PAGOS.map(x => `<button data-pg="${x}" class="${x === pago ? "on" : ""}">${x}</button>`).join("")}</div>
+    <input id="nota" placeholder="Nota (opcional: cliente, descuento…)" maxlength="120">
+    <div class="total" id="tot"></div>
+    <div class="row"><button id="cancel">Cancelar</button><button class="rojo" id="ok">Registrar</button></div>`);
+  const tot = () => { $("tot").textContent = usd((+$("n").value || 0) * (+$("pr").value || 0)); }; tot();
+  $("n").oninput = $("pr").oninput = tot;
+  $("m").onclick = () => { $("n").value = Math.max(1, (+$("n").value || 1) - 1); tot(); };
+  $("mas").onclick = () => { $("n").value = (+$("n").value || 0) + 1; tot(); };
+  $("pagos").onclick = e => { const b = e.target.closest("button[data-pg]"); if(!b) return; pago = b.dataset.pg; $("pr").value = precioBase(pago); tot();
+    $("pagos").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  $("cancel").onclick = cerrarSheet;
+  $("ok").onclick = () => {
+    const n = Math.max(1, Math.floor(+$("n").value || 1)), pr = Math.max(0, +$("pr").value || 0);
+    if(n > r && !confirm(`Solo quedan ${r} en el sistema y vas a vender ${n}. ¿Registrar igual?`)) return;
+    LS.set("gx_feria_pago", pago);
+    const m = nuevoMov({tipo:"venta", pid:id, n, precio:pr, pago, nota:$("nota").value.trim()});
+    cerrarSheet(); toast(`✔ ${n} × ${p.nombre.slice(0, 40)} — ${usd(n * pr)}`, () => anular(m.id));
+  };
+}
+function hojaStock(id){
+  const C = calcular(), p = PRODUCTOS.find(x => x.id === id), s = C.S[id] || {llevado:0, vendido:0}, r = s.llevado - s.vendido;
+  abrirSheet(`<h3>${esc(p.nombre)}</h3><div class="meta">Llevo ${s.llevado} · vendí ${s.vendido} · quedan ${r}</div>
+    <label>Fijar unidades que llevo al evento</label><div class="row"><input id="fij" type="number" inputmode="numeric" min="0" value="${s.llevado}"><button class="rojo" id="fijar">Guardar</button></div>
+    <label>O ajustar</label><div class="row"><button id="p1">+1 repuse</button><button id="m1">−1 baja / daño</button></div>
+    <button id="cancel">Cerrar</button>`);
+  $("cancel").onclick = cerrarSheet;
+  $("fijar").onclick = () => { const v = Math.max(0, Math.floor(+$("fij").value || 0)), d = v - s.llevado; if(d) nuevoMov({tipo:"ajuste", pid:id, n:d, nota:"fijar a " + v}); cerrarSheet(); };
+  $("p1").onclick = () => { nuevoMov({tipo:"ajuste", pid:id, n:1, nota:"reposición"}); cerrarSheet(); };
+  $("m1").onclick = () => { nuevoMov({tipo:"ajuste", pid:id, n:-1, nota:"baja / daño"}); cerrarSheet(); };
+}
+function anular(ref){ if(calcular().anul.has(ref)) return; nuevoMov({tipo:"anula", ref}); }
+
+let tToast = null;
+function toast(txt, undo){ $("toastTxt").textContent = txt; $("toast").classList.add("on"); $("toastBtn").onclick = () => { undo(); $("toast").classList.remove("on"); };
+  clearTimeout(tToast); tToast = setTimeout(() => $("toast").classList.remove("on"), 7000); }
+
+/* ============ Exportar ============ */
+function descargarCSV(){
+  const C = calcular(), cab = ["Fecha", "Hora", "Producto", "Categoría", "Cantidad", "Precio unitario USD", "Total USD", "Pago", "Vendedor", "Nota", "Anulada"];
+  const fila = m => { const p = PRODUCTOS.find(x => x.id === m.pid) || {nombre:m.pid, cat:""}, d = new Date(m.t);
+    return [d.toLocaleDateString("es-VE"), hora(m.t), p.nombre, p.cat, m.n, m.precio, (m.n * m.precio).toFixed(2), m.pago, m.por, m.nota, C.anul.has(m.id) ? "SÍ" : ""]; };
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = "﻿" + [cab, ...C.movs.filter(m => m.tipo === "venta").map(fila)].map(r => r.map(q).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = `ventas-${EVENTO}.csv`; a.click();
+}
+async function copiarResumen(){
+  const C = calcular(), R = resumen(C);
+  const t = `📊 ${EVENTO_NOMBRE} — resumen\nVendido: ${usd(R.total)} (${R.uds} uds, ${R.tickets} ventas)\n` + R.pago.map(x => `• ${x.k}: ${usd(x.t)}`).join("\n") + `\nQuedan ${R.udsRest} uds en el stand (${usd(R.valor)}).`;
+  try{ await navigator.clipboard.writeText(t); toast("Resumen copiado", () => {}); }catch(e){ prompt("Copia el resumen:", t); }
+}
+
+/* ============ Eventos de la interfaz ============ */
+$("nav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b){ tab = b.dataset.t; render(); scrollTo(0, 0); } });
+$("chips").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if(b){ filtro = b.dataset.c; render(); } });
+$("q").addEventListener("input", render);
+$("tVender").addEventListener("click", e => { const i = e.target.closest("[data-v]"); if(i) hojaVenta(i.dataset.v); });
+$("tStock").addEventListener("click", e => { const i = e.target.closest("[data-s]"); if(i) hojaStock(i.dataset.s); });
+$("tVentas").addEventListener("click", e => { if(e.target.id === "csv") return descargarCSV(); const b = e.target.closest("[data-anular]"); if(b && confirm("¿Anular esta venta? El producto vuelve al stock.")) anular(b.dataset.anular); });
+$("tCierre").addEventListener("click", e => { if(e.target.id === "copiar") copiarResumen(); if(e.target.id === "csv2") descargarCSV(); if(e.target.id === "salir") salir(""); });
+
+function salir(m){ CLAVE = ""; LS.set("gx_admin", ""); $("app").hidden = true; $("nav").hidden = true; $("login").hidden = false; $("msg").textContent = m || ""; }
+
+async function entrar(){
+  const nombre = $("nombre").value.trim(), clave = $("clave").value.trim();
+  if(!nombre || !clave) return $("msg").textContent = "Pon tu nombre y la clave.";
+  $("msg").textContent = "Entrando…";
+  try{
+    const r = await fetch(`${location.origin}/feria/estado?e=${EVENTO}`, {headers:{"X-Clave":clave}, cache:"no-store"});
+    if(r.status === 401) return $("msg").textContent = "Clave incorrecta.";
+    if(!r.ok) return $("msg").textContent = "No pude conectar con el servidor (" + r.status + ").";
+    NOMBRE = nombre; CLAVE = clave; LS.set("gx_admin", clave); LS.set("gx_feria_nombre", nombre);
+    OTROS = (await r.json()).devs || {};
+    await arrancar(); marcarSucio(); sync();
+  }catch(err){ $("msg").textContent = "Sin conexión: " + err.message; }
+}
+async function arrancar(){
+  await cargarCatalogo();
+  $("evTitulo").textContent = EVENTO_NOMBRE;
+  $("login").hidden = true; $("app").hidden = false; $("nav").hidden = false; render();
+}
+$("entrar").onclick = entrar;
+$("clave").addEventListener("keydown", e => { if(e.key === "Enter") entrar(); });
+
+(async () => {
+  $("nombre").value = NOMBRE; $("clave").value = CLAVE;
+  if(CLAVE && NOMBRE){
+    // entra directo con lo guardado; si no hay señal igual abre con lo que hay en el teléfono
+    try{ await arrancar(); sync(); }catch(e){ $("login").hidden = false; $("msg").textContent = "No pude cargar el catálogo."; }
+  } else $("login").hidden = false;
+})();
+</script>
+</body>
+</html>
