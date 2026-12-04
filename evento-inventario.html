@@ -15,7 +15,7 @@
   header{position:sticky;top:0;z-index:5;background:var(--bg);padding:.7rem 0 .5rem;border-bottom:1px solid var(--line)}
   .top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
   h1{font-size:1rem} h1 span{color:var(--red)}
-  .sync{font-size:.75rem;color:var(--muted);text-align:right}
+  .sync{font-size:.75rem;color:var(--muted);text-align:right;white-space:nowrap}
   .sync b{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#777;margin-right:.3rem}
   .sync.ok b{background:#22c55e} .sync.pend b{background:#f59e0b} .sync.off b{background:var(--red)}
   input,select{font:inherit;color:#fff;background:var(--panel2);border:1px solid #2a2a2a;border-radius:10px;padding:.65rem .8rem;width:100%}
@@ -61,6 +61,27 @@
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#222;border:1px solid #333;border-radius:12px;padding:.6rem .9rem;z-index:30;display:none;gap:.8rem;align-items:center;font-size:.88rem;width:calc(100% - 1.6rem);max-width:520px;justify-content:space-between}
   .toast.on{display:flex} .toast button{padding:.3rem .7rem;font-size:.8rem;background:var(--red)}
   .hint{color:var(--muted);font-size:.8rem;margin:.6rem 0}
+  .vb{display:block;margin-top:.35rem;background:var(--red);color:#fff;font-weight:800;font-size:.8rem;text-align:center;border-radius:999px;padding:.3rem .7rem}
+  .vb.gris{background:#3a3a3a;color:#bbb}
+  .item .right{text-align:center}
+  .item .precio{color:#fff;font-weight:800}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.7rem 0 .2rem}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem;text-align:center}
+  .kpi b{display:block;font-size:1.1rem} .kpi span{font-size:.68rem;color:var(--muted);text-transform:uppercase}
+  .ayuda{background:#1a1030;border:1px solid #3b2a6b;border-radius:14px;padding:.8rem .9rem;margin:.7rem 0;font-size:.88rem}
+  .ayuda ol{margin:.4rem 0 .5rem 1.2rem} .ayuda li{margin:.15rem 0}
+  .ayuda button{padding:.35rem .8rem;font-size:.8rem}
+  .leyenda{display:grid;grid-template-columns:1fr auto;gap:.5rem;font-size:.68rem;color:var(--muted);text-transform:uppercase;margin:.7rem .2rem -.2rem}
+  .leyenda span:last-child{display:flex;gap:.35rem;width:11.4rem;justify-content:space-between;padding:0 .35rem}
+  .grande{background:linear-gradient(135deg,#7f0d0d,#ff1a1a);border-radius:18px;padding:1rem 1.1rem;margin:.8rem 0}
+  .grande span{font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;opacity:.9} .grande b{display:block;font-size:2.4rem;line-height:1.1}
+  .grande small{opacity:.9}
+  .barra-r{margin:.45rem 0} .barra-r .l{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.2rem}
+  .barra-r .b{height:10px;background:var(--panel2);border-radius:999px;overflow:hidden} .barra-r .b i{display:block;height:100%;background:var(--red);border-radius:999px}
+  .bloque{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;margin:.6rem 0}
+  .bloque h2{margin:0 0 .4rem}
+  .vacio{color:#777;font-size:.85rem}
+  details summary{cursor:pointer;color:var(--muted);font-size:.85rem;margin-top:.4rem}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -78,7 +99,7 @@
   <div id="app" hidden>
     <header>
       <div class="top">
-        <h1>GAMEX<span>DRIVE</span> · <span style="color:#fff" id="evTitulo"></span></h1>
+        <h1><span style="color:#fff" id="evTitulo"></span><br><small style="font-weight:500;color:var(--muted);font-size:.72rem">Inventario del stand</small></h1>
         <div class="sync" id="sync"><b></b><span id="syncTxt">…</span></div>
       </div>
       <div id="barra">
@@ -96,8 +117,8 @@
 
 <nav id="nav" hidden>
   <button data-t="Vender" class="on"><span>🛒</span>Vender</button>
-  <button data-t="Stock"><span>📦</span>Stock</button>
-  <button data-t="Ventas"><span>🧾</span>Ventas</button>
+  <button data-t="Stock"><span>📦</span>Inventario</button>
+  <button data-t="Ventas"><span>🧾</span>Historial</button>
   <button data-t="Cierre"><span>📊</span>Resumen</button>
 </nav>
 
@@ -196,7 +217,7 @@ function pintarSync(){
   const el = $("sync"); if(!el) return;
   const cls = !online ? "off" : dirty ? "pend" : "ok";
   el.className = "sync " + cls;
-  $("syncTxt").textContent = !online ? (dirty ? "Sin señal · guardado en este teléfono" : "Sin señal") : dirty ? "Enviando…" : "Sincronizado " + hora(ultimoOk || Date.now());
+  $("syncTxt").textContent = !online ? (dirty ? "Sin señal (guardado aquí)" : "Sin señal") : dirty ? "Enviando…" : "Al día · " + hora(ultimoOk || Date.now());
 }
 setInterval(() => { if(!document.hidden && CLAVE && $("app") && !$("app").hidden) sync(); }, 15000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden) sync(); });
@@ -216,7 +237,7 @@ function listaFiltrada(S){
     return p.cat === filtro;
   }).sort((a, b) => a.nombre.localeCompare(b.nombre));
 }
-function qClase(r){ return r <= 0 ? "no" : r <= 2 ? "poco" : ""; }
+function qClase(r){ return r <= 0 ? "no" : ""; }
 
 function render(){
   if(!$("app") || $("app").hidden) return;
@@ -229,20 +250,22 @@ function render(){
   if(tab === "Vender") pintarVender(C); else if(tab === "Stock") pintarStock(C); else if(tab === "Ventas") pintarVentas(C); else pintarCierre(C);
   pintarSync();
 }
+function kpis(C){ const R = resumen(C); return `<div class="kpis"><div class="kpi"><b>${usd(R.total)}</b><span>Vendido</span></div><div class="kpi"><b>${R.tickets}</b><span>Ventas</span></div><div class="kpi"><b>${R.udsRest}</b><span>Quedan</span></div></div>`; }
 function pintarVender(C){
-  const ps = listaFiltrada(C.S);
-  $("tVender").innerHTML = ps.map(p => { const r = quedan(C.S, p.id);
-    return `<div class="item" data-v="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta">${usd(p.precio)} · ${esc(p.cat)}</div></div><div class="q ${qClase(r)}">${r}<small>quedan</small></div></div>`; }).join("")
-    || `<p class="hint">Nada en esta vista. Ve a <b>Stock</b> para ajustar cuántas unidades llevas (o usa el filtro «Todos»).</p>`;
+  const ps = listaFiltrada(C.S), oculto = LS.get("gx_feria_ayuda", false);
+  $("tVender").innerHTML = kpis(C) + (oculto ? "" : `<div class="ayuda"><b>¿Cómo se usa?</b><ol><li>Toca el producto que vendiste</li><li>Elige cantidad y cómo pagó el cliente</li><li>Toca <b>Registrar</b> (si te equivocas, toca <b>Deshacer</b>)</li></ol><button id="okAyuda" class="rojo">Entendido</button></div>`)
+    + ps.map(p => { const r = quedan(C.S, p.id);
+    return `<div class="item" data-v="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta"><span class="precio">${usd(p.precio)}</span> · ${esc(p.cat)}</div></div><div class="right"><div class="q ${qClase(r)}">${r}<small>quedan</small></div><span class="vb ${r <= 0 ? "gris" : ""}">${r <= 0 ? "Agotado" : "Vender"}</span></div></div>`; }).join("")
+    || `<p class="hint">No hay productos en esta vista. Prueba el filtro <b>Todos</b>.</p>`;
 }
 function pintarStock(C){
   const ps = listaFiltrada(C.S);
-  $("tStock").innerHTML = `<p class="hint">Toca un producto para fijar cuántas unidades llevas, reponer o dar de baja.</p>` + ps.map(p => { const s = C.S[p.id] || {llevado:0, vendido:0}, r = s.llevado - s.vendido;
-    return `<div class="item" data-s="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta">${esc(p.cat)} · ${usd(p.precio)}</div></div><div class="cols"><div class="q">${s.llevado}<small>llevo</small></div><div class="q">${s.vendido}<small>vendí</small></div><div class="q rest ${qClase(r)}">${r}<small>quedan</small></div></div></div>`; }).join("");
+  $("tStock").innerHTML = `<p class="hint">Aquí controlas cuántas unidades llevaste al stand. <b>Toca un producto</b> para cambiar la cantidad, reponer o dar de baja.</p><div class="leyenda"><span>Producto</span><span><span>Llevé</span><span>Vendí</span><span>Quedan</span></span></div>` + ps.map(p => { const s = C.S[p.id] || {llevado:0, vendido:0}, r = s.llevado - s.vendido;
+    return `<div class="item" data-s="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta">${esc(p.cat)}</div></div><div class="cols"><div class="q">${s.llevado}</div><div class="q">${s.vendido}</div><div class="q rest ${qClase(r)}">${r}</div></div></div>`; }).join("");
 }
 function pintarVentas(C){
   const v = C.movs.filter(m => m.tipo === "venta").reverse();
-  $("tVentas").innerHTML = `<div class="chips" style="margin-top:.6rem"><button id="csv">⬇ Descargar CSV</button></div>` + (v.map(m => {
+  $("tVentas").innerHTML = `<p class="hint">Todas las ventas del evento, de la más nueva a la más vieja. Si una venta fue un error, toca <b>Anular</b>.</p><div class="chips" style="margin-top:.2rem"><button id="csv">⬇ Descargar Excel (CSV)</button></div>` + (v.map(m => {
     const p = PRODUCTOS.find(x => x.id === m.pid), a = C.anul.has(m.id);
     return `<div class="venta ${a ? "anu" : ""}"><div>${esc(p ? p.nombre : m.pid)}</div>${a ? "" : `<button data-anular="${esc(m.id)}">Anular</button>`}<small>${hora(m.t)} · ${m.n} × ${usd(m.precio)} = <b>${usd(m.n * m.precio)}</b> · ${esc(m.pago)} · ${esc(m.por)}${m.nota ? " · " + esc(m.nota) : ""}</small></div>`; }).join("") || `<p class="hint">Aún no hay ventas.</p>`);
 }
@@ -254,17 +277,23 @@ function resumen(C){
   const regalos = C.S[REGALO.id] || {llevado:0, vendido:0};
   return {total:sum(vs, m => m.n * m.precio), uds:sum(vs, m => m.n), tickets:vs.length, pago:por(m => m.pago || "—"), quien:por(m => m.por), valor, udsRest:uds, regalos};
 }
+function barras(arr, tot){ return arr.map(x => `<div class="barra-r"><div class="l"><span>${esc(x.k)}</span><span><b>${usd(x.t)}</b> · ${x.n} ud${x.n === 1 ? "" : "s"}</span></div><div class="b"><i style="width:${tot ? Math.max(3, Math.round(x.t / tot * 100)) : 0}%"></i></div></div>`).join("") || `<p class="vacio">Todavía no hay ventas.</p>`; }
 function pintarCierre(C){
-  const R = resumen(C), fila = (arr) => arr.map(x => `<tr><td>${esc(x.k)}</td><td class="n">${x.n}</td><td class="n">${usd(x.t)}</td></tr>`).join("") || `<tr><td colspan="3" style="color:#777">—</td></tr>`;
-  const top = PRODUCTOS.filter(p => p.id !== REGALO.id && (C.S[p.id] || {}).vendido).sort((a, b) => C.S[b.id].vendido - C.S[a.id].vendido).slice(0, 8);
+  const R = resumen(C), reales = PRODUCTOS.filter(p => p.id !== REGALO.id);
+  const llev = reales.reduce((a, p) => a + (C.S[p.id] || {llevado:0}).llevado, 0), pct = llev ? Math.round(R.uds / llev * 100) : 0;
+  const top = reales.filter(p => (C.S[p.id] || {}).vendido).sort((a, b) => C.S[b.id].vendido - C.S[a.id].vendido).slice(0, 8);
+  const agot = reales.filter(p => (C.S[p.id] || {}).llevado > 0 && quedan(C.S, p.id) <= 0);
+  const prom = R.tickets ? R.total / R.tickets : 0, maxTop = top.length ? C.S[top[0].id].vendido : 1;
   $("tCierre").innerHTML = `
-    <div class="cards"><div class="card"><span>Vendido</span><b>${usd(R.total)}</b></div><div class="card"><span>Unidades vendidas</span><b>${R.uds}</b></div>
-      <div class="card"><span>Ventas</span><b>${R.tickets}</b></div><div class="card"><span>Stock restante (precio)</span><b>${usd(R.valor)}</b></div></div>
-    <p class="hint">Quedan ${R.udsRest} unidades en el stand · Mini regalos: ${R.regalos.llevado - R.regalos.vendido} de ${R.regalos.llevado} (entregados ${R.regalos.vendido}).</p>
-    <h2>Por forma de pago</h2><table><thead><tr><th>Pago</th><th class="n">Uds</th><th class="n">Total</th></tr></thead><tbody>${fila(R.pago)}</tbody></table>
-    <h2>Por persona</h2><table><thead><tr><th>Quién</th><th class="n">Uds</th><th class="n">Total</th></tr></thead><tbody>${fila(R.quien)}</tbody></table>
-    <h2>Más vendidos</h2><table><thead><tr><th>Producto</th><th class="n">Uds</th><th class="n">Total</th></tr></thead><tbody>${top.map(p => `<tr><td>${esc(p.nombre)}</td><td class="n">${C.S[p.id].vendido}</td><td class="n">${usd(C.S[p.id].ingreso)}</td></tr>`).join("") || `<tr><td colspan="3" style="color:#777">—</td></tr>`}</tbody></table>
-    <div class="chips" style="margin:1rem 0"><button id="copiar" class="rojo">📋 Copiar resumen</button><button id="csv2">⬇ CSV de ventas</button><button id="salir">Cerrar sesión</button></div>`;
+    <div class="grande"><span>Total vendido</span><b>${usd(R.total)}</b><small>${R.tickets} venta${R.tickets === 1 ? "" : "s"} · ${R.uds} producto${R.uds === 1 ? "" : "s"} · promedio ${usd(prom)} por venta</small></div>
+    <div class="bloque"><h2>Avance del stand</h2><div class="barra-r"><div class="l"><span>Vendiste ${R.uds} de ${llev} unidades</span><span><b>${pct}%</b></span></div><div class="b"><i style="width:${pct}%"></i></div></div>
+      <p class="hint" style="margin-bottom:0">Quedan ${R.udsRest} en el stand, valen ${usd(R.valor)}. Se agotaron ${agot.length} producto${agot.length === 1 ? "" : "s"}.</p>
+      ${agot.length ? `<details><summary>Ver cuáles se agotaron</summary><p class="hint">${agot.map(p => esc(p.nombre)).join("<br>")}</p></details>` : ""}</div>
+    <div class="bloque"><h2>¿Cómo pagaron?</h2>${barras(R.pago, R.total)}</div>
+    <div class="bloque"><h2>¿Quién vendió?</h2>${barras(R.quien, R.total)}</div>
+    <div class="bloque"><h2>Lo más vendido</h2>${top.map(p => `<div class="barra-r"><div class="l"><span>${esc(p.nombre.slice(0, 48))}</span><span><b>${C.S[p.id].vendido}</b> · ${usd(C.S[p.id].ingreso)}</span></div><div class="b"><i style="width:${Math.round(C.S[p.id].vendido / maxTop * 100)}%"></i></div></div>`).join("") || `<p class="vacio">Todavía no hay ventas.</p>`}</div>
+    <div class="bloque"><h2>Mini regalos</h2><p>Entregaste <b>${R.regalos.vendido}</b> de ${R.regalos.llevado} (quedan ${R.regalos.llevado - R.regalos.vendido}). Para registrar uno, ve a <b>Vender</b>, filtro «Regalos».</p></div>
+    <div class="chips" style="margin:1rem 0"><button id="copiar" class="rojo">📋 Copiar resumen para WhatsApp</button><button id="csv2">⬇ Descargar ventas (CSV)</button><button id="salir">Cerrar sesión</button></div>`;
 }
 
 /* ============ Hojas (vender / ajustar stock) ============ */
@@ -334,7 +363,7 @@ async function copiarResumen(){
 $("nav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b){ tab = b.dataset.t; render(); scrollTo(0, 0); } });
 $("chips").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if(b){ filtro = b.dataset.c; render(); } });
 $("q").addEventListener("input", render);
-$("tVender").addEventListener("click", e => { const i = e.target.closest("[data-v]"); if(i) hojaVenta(i.dataset.v); });
+$("tVender").addEventListener("click", e => { if(e.target.id === "okAyuda"){ LS.set("gx_feria_ayuda", true); return render(); } const i = e.target.closest("[data-v]"); if(i) hojaVenta(i.dataset.v); });
 $("tStock").addEventListener("click", e => { const i = e.target.closest("[data-s]"); if(i) hojaStock(i.dataset.s); });
 $("tVentas").addEventListener("click", e => { if(e.target.id === "csv") return descargarCSV(); const b = e.target.closest("[data-anular]"); if(b && confirm("¿Anular esta venta? El producto vuelve al stock.")) anular(b.dataset.anular); });
 $("tCierre").addEventListener("click", e => { if(e.target.id === "copiar") copiarResumen(); if(e.target.id === "csv2") descargarCSV(); if(e.target.id === "salir") salir(""); });
