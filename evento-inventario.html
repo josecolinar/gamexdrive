@@ -108,6 +108,7 @@
 /* ============ Configuración ============ */
 const EVENTO = "gambare-2026-12-05";            // cambia esto para empezar un evento nuevo (stock y ventas en cero)
 const EVENTO_NOMBRE = "Gambare Fest";
+const STOCK_INICIAL = 1;                        // unidades de cada producto que se llevan al stand (ajusta cada uno en la pestaña Stock)
 const BCV = 1.12;                               // precio a tasa BCV = precio en divisas × 1,12 (igual que la web)
 const PAGOS = ["Divisas efectivo", "Zelle", "Pago móvil", "Otro"];
 const REGALO = { id:"regalo", nombre:"Mini regalo (llavero Game Boy Color)", cat:"Regalos", precio:0, fotos:[] };
@@ -152,6 +153,7 @@ function todos(){
 function calcular(){
   const movs = todos(), anul = new Set(movs.filter(m => m.tipo === "anula").map(m => m.ref));
   const S = {}; // pid → {llevado, vendido, ingreso}
+  for(const p of PRODUCTOS) S[p.id] = {llevado:p.id === REGALO.id ? 0 : STOCK_INICIAL, vendido:0, ingreso:0};
   const get = id => S[id] || (S[id] = {llevado:0, vendido:0, ingreso:0});
   for(const m of movs){
     if(m.tipo === "anula" || anul.has(m.id)) continue;
@@ -219,7 +221,7 @@ function qClase(r){ return r <= 0 ? "no" : r <= 2 ? "poco" : ""; }
 function render(){
   if(!$("app") || $("app").hidden) return;
   const C = calcular();
-  if(filtro === null) filtro = C.movs.some(m => m.tipo === "ajuste") ? "En stand" : "Todos";
+  if(filtro === null) filtro = "En stand";
   $("chips").innerHTML = cats().map(c => `<button data-c="${esc(c)}" class="${c === filtro ? "on" : ""}">${esc(c)}</button>`).join("");
   $("barra").hidden = !(tab === "Vender" || tab === "Stock");
   for(const t of ["Vender", "Stock", "Ventas", "Cierre"]) $("t" + t).hidden = t !== tab;
@@ -231,7 +233,7 @@ function pintarVender(C){
   const ps = listaFiltrada(C.S);
   $("tVender").innerHTML = ps.map(p => { const r = quedan(C.S, p.id);
     return `<div class="item" data-v="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta">${usd(p.precio)} · ${esc(p.cat)}</div></div><div class="q ${qClase(r)}">${r}<small>quedan</small></div></div>`; }).join("")
-    || `<p class="hint">Nada en esta vista. Si aún no cargaste el stock del evento, ve a <b>Stock</b> y pon cuántas unidades llevas de cada producto (o usa el filtro «Todos»).</p>`;
+    || `<p class="hint">Nada en esta vista. Ve a <b>Stock</b> para ajustar cuántas unidades llevas (o usa el filtro «Todos»).</p>`;
 }
 function pintarStock(C){
   const ps = listaFiltrada(C.S);
