@@ -539,7 +539,7 @@
     </div>
     <label class="hsearch">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="hsearch" type="search" placeholder="¿Qué personaje buscas?" aria-label="Buscar en la tienda">
+      <input id="hsearch" type="search" enterkeyhint="search" placeholder="¿Qué personaje buscas?" aria-label="Buscar en la tienda">
     </label>
     <div class="hright">
       <a class="round wa" id="waHead" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp">
@@ -594,7 +594,7 @@
   <section class="block" id="productos">
     <div class="sec"><h3><span class="n" id="nCat">03</span>Tienda</h3><p id="priceNote"></p></div>
     <div class="controls">
-      <input class="search" id="search" type="search" placeholder="Buscar figuras, peluches, gift cards…" aria-label="Buscar">
+      <input class="search" id="search" type="search" enterkeyhint="search" placeholder="Buscar figuras, peluches, gift cards…" aria-label="Buscar">
       <select id="authF" aria-label="Filtrar por autenticidad">
         <option value="todos">Originales y genéricos</option>
         <option value="original">Solo originales</option>
@@ -1200,10 +1200,11 @@ function pintarChips(){
   pintarTabs();
 }
 function pintarCatalogo(){
-  const sinAcento = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const q = sinAcento(busqueda.trim());
+  // Búsqueda sin importar mayúsculas, acentos ni signos (ñ→n, ' - — se ignoran) y con las palabras en cualquier orden
+  const sinAcento = x => " " + String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/miniblocks?/g,"miniblocks bloques").trim() + " ";
+  const q = sinAcento(busqueda).trim(), palabras = q ? q.split(" ") : [];
   const authF = ($("authF") && $("authF").value) || "todos";
-  let lista = PRODUCTOS.filter(p => (authF==="todos" || p.autenticidad===authF) && (filtro==="Todos"||p.cat===filtro) && (!q || sinAcento(`${p.nombre} ${p.cat} ${p.desc}`).includes(q)));
+  let lista = PRODUCTOS.filter(p => (authF==="todos" || p.autenticidad===authF) && (filtro==="Todos"||p.cat===filtro) && (!palabras.length || (h => palabras.every(w => h.includes(w)))(sinAcento(`${p.nombre} ${p.cat} ${p.desc}`))));
   if(orden==="asc") lista.sort((a,b)=>a.precio-b.precio);
   if(orden==="desc") lista.sort((a,b)=>b.precio-a.precio);
   if(orden==="sale") lista.sort((a,b)=>(b.precioAntes?1:0)-(a.precioAntes?1:0));
@@ -1549,6 +1550,9 @@ $("openCart").onclick = irCarrito;
 $("overlay").onclick = cerrarModal;
 document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ cerrarModal(); cerrarMenus(); } });
 $("mnavOv").onclick = () => abrirMenu(false);
+// En el celular el teclado se esconde al buscar (Enter) o al deslizar la lista, para ver los resultados
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target && e.target.type === "search") e.target.blur(); });
+window.addEventListener("touchmove", () => { const a = document.activeElement; if(a && a.type === "search") a.blur(); }, {passive:true});
 $("msearch").oninput = e => { busqueda = e.target.value; $("search").value = busqueda; $("hsearch").value = busqueda; pintarCatalogo(); };
 $("msearch").onkeydown = e => { if(e.key==="Enter"){ e.preventDefault(); abrirMenu(false); irTienda(()=>$("productos").scrollIntoView({behavior:"smooth"})); } };
 window.addEventListener("resize", ()=>{ if(innerWidth>900) abrirMenu(false); else abrirMega(false); });

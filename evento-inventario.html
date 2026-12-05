@@ -108,7 +108,7 @@
         <div class="sync" id="sync"><b></b><span id="syncTxt">…</span></div>
       </div>
       <div id="barra">
-        <input id="q" type="search" placeholder="Buscar producto…" style="margin-top:.5rem">
+        <input id="q" type="search" enterkeyhint="search" placeholder="Buscar producto…" style="margin-top:.5rem">
         <div class="chips" id="chips"></div>
       </div>
     </header>
@@ -148,6 +148,7 @@ const EXTRAS = [
   {id:"e8",  nombre:"Gengar impreso en 3D",         cat:"Impresión 3D", precio:8,  cant:1},
   {id:"e9",  nombre:"Cthulhu (raro)",               cat:"Figuras",      precio:10, cant:1},
   {id:"e10", nombre:"Toallas",                      cat:"Otros",        precio:3,  cant:1},
+  {id:"e11", nombre:"Pulsera One Piece",            cat:"Accesorios",   precio:5,  cant:1},
 ];
 const SIN_LLEVAR = ["30", "31"];                // productos que NO llevaste al evento (quedan en 0 y al final de la lista): 30 y 31 = bases de control One Piece
 const BCV = 1.12;                               // precio a tasa BCV = precio en divisas × 1,12 (igual que la web)
@@ -156,6 +157,7 @@ const REGALO = { id:"regalo", nombre:"Mini regalo (llavero Game Boy Color)", cat
 
 /* ============ Utilidades ============ */
 const $ = id => document.getElementById(id);
+const norm = x => " " + String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/miniblocks?/g, "miniblocks bloques").trim() + " ";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const usd = n => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
 const hora = t => new Date(t).toLocaleTimeString("es-VE", {hour:"2-digit", minute:"2-digit"});
@@ -247,9 +249,9 @@ window.addEventListener("online", () => sync());
 function foto(p){ return (p.fotos && p.fotos[0]) || "img/icon-192.png"; }
 function cats(){ return ["En stand", "Todos", "Agotados", "Más vendidos", ...new Set(PRODUCTOS.map(p => p.cat))]; }
 function listaFiltrada(S){
-  const q = $("q").value.trim().toLowerCase();
+  const palabras = norm($("q").value).trim().split(" ").filter(Boolean);
   return PRODUCTOS.filter(p => {
-    if(q && !p.nombre.toLowerCase().includes(q)) return false;
+    if(palabras.length){ const hay = norm(p.nombre + " " + p.cat); if(!palabras.every(w => hay.includes(w))) return false; }
     const r = quedan(S, p.id), llev = (S[p.id] || {}).llevado || 0;
     if(filtro === "En stand") return r > 0;
     if(filtro === "Agotados") return llev > 0 && r <= 0;
@@ -320,7 +322,7 @@ function pintarCierre(C){
 }
 
 /* ============ Hojas (vender / ajustar stock) ============ */
-function abrirSheet(html){ $("sheet").innerHTML = html; $("sheetBg").classList.add("on"); }
+function abrirSheet(html){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); $("sheet").innerHTML = html; $("sheetBg").classList.add("on"); }
 function cerrarSheet(){ $("sheetBg").classList.remove("on"); }
 $("sheetBg").addEventListener("click", e => { if(e.target.id === "sheetBg") cerrarSheet(); });
 
@@ -381,6 +383,9 @@ async function copiarResumen(){
 }
 
 /* ============ Eventos de la interfaz ============ */
+// El teclado se esconde al buscar (Enter), al deslizar la lista o al abrir una venta
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target && e.target.type === "search") e.target.blur(); });
+window.addEventListener("touchmove", () => { const a = document.activeElement; if(a && a.type === "search") a.blur(); }, {passive:true});
 $("nav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b){ tab = b.dataset.t; render(); scrollTo(0, 0); } });
 $("chips").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if(b){ filtro = b.dataset.c; render(); } });
 $("q").addEventListener("input", render);
