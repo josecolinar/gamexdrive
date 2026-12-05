@@ -68,3 +68,10 @@ _Actualizada: 16/11/2026 (tarde)_
 - [x] Subidos: juegos PS4 (Squadrons, Outer Worlds, Witcher 3), bases Mera Mera y Gomu Gomu, Batarang
 - [x] Productos de relleno eliminados (queda solo V-Bucks)
 - [x] Dominio propio **gamexdrive.work** en Cloudflare, con HTTPS y publicación automática
+
+## Productos solo del stand (Gambare Fest, 5/12/2026) — NO están en la web
+Viven en `EXTRAS` y `PRECIOS_EVENTO` dentro de `evento-inventario.html`. Si más adelante se suben a la web, hay que tomar fotos y revisar precios.
+- [ ] Funko Thor $15 (2 uds) · Funko Thor Jane Foster $15 (2) · Funko Kamala Khan $15 · Funko Kakashi genérico $10 · Funko Vulture grande $30 · Funko Batman Who Laughs $10
+- [ ] Figurita chibi Demon Slayer $4 · Gengar impreso en 3D $8 · Cthulhu raro $10 · Toallas $3
+- [ ] Batman de Mercado Libre (sin precio; no se agregó)
+- Precios especiales solo en el stand: Peluche Johnny Joestar $10 (web $16) · Chopper miniblocks $3 (web $2,52)
