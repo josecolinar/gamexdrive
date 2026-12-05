@@ -135,6 +135,7 @@
 const EVENTO = "gambare-2026-12-05";            // cambia esto para empezar un evento nuevo (stock y ventas en cero)
 const EVENTO_NOMBRE = "Gambare Fest";
 const STOCK_INICIAL = 1;                        // unidades de cada producto que se llevan al stand (ajusta cada uno en la pestaña Stock)
+const PRECIOS_EVENTO = {"44":10};              // precios especiales solo para el stand: id del producto → precio en divisas (44 = Peluche Johnny Joestar)
 const BCV = 1.12;                               // precio a tasa BCV = precio en divisas × 1,12 (igual que la web)
 const PAGOS = ["Divisas efectivo", "Zelle", "Pago móvil", "Otro"];
 const REGALO = { id:"regalo", nombre:"Mini regalo (llavero Game Boy Color)", cat:"Regalos", precio:0, fotos:[] };
@@ -161,7 +162,7 @@ async function cargarCatalogo(){
     const ini = html.indexOf("const PRODUCTOS = ["), fin = html.indexOf("\n];", ini);
     if(ini < 0 || fin < 0) throw new Error("catálogo no encontrado");
     const arr = new Function("return " + html.slice(ini + "const PRODUCTOS = ".length, fin + 2))();
-    PRODUCTOS = arr.filter(p => !p.pausado).map(p => ({id:String(p.id), nombre:p.nombre, cat:p.cat, precio:Number(p.precio) || 0, fotos:p.fotos || (p.img ? [p.img] : [])}));
+    PRODUCTOS = arr.filter(p => !p.pausado).map(p => ({id:String(p.id), nombre:p.nombre, cat:p.cat, precio:PRECIOS_EVENTO[String(p.id)] ?? (Number(p.precio) || 0), fotos:p.fotos || (p.img ? [p.img] : [])}));
     LS.set("gx_feria_cat", PRODUCTOS);
   }catch(e){ PRODUCTOS = LS.get("gx_feria_cat", []); if(!PRODUCTOS.length) throw e; }
   PRODUCTOS.push(REGALO);
