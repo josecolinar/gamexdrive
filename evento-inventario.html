@@ -82,6 +82,11 @@
   .bloque h2{margin:0 0 .4rem}
   .vacio{color:#777;font-size:.85rem}
   details summary{cursor:pointer;color:var(--muted);font-size:.85rem;margin-top:.4rem}
+  .step2{display:flex;align-items:center;gap:.3rem}
+  .step2 button{width:2.6rem;height:2.6rem;padding:0;font-size:1.3rem;border-radius:12px;background:#2f2f2f}
+  .step2 button.mas{background:#14532d}
+  .step2 .q{min-width:3rem}
+  .item .sub{font-size:.76rem;color:var(--muted);margin-top:.15rem}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -225,7 +230,7 @@ window.addEventListener("online", () => sync());
 
 /* ============ Pantallas ============ */
 function foto(p){ return (p.fotos && p.fotos[0]) || "img/icon-192.png"; }
-function cats(){ return ["En stand", "Todos", "Agotados", ...new Set(PRODUCTOS.map(p => p.cat))]; }
+function cats(){ return ["En stand", "Todos", "Agotados", "Más vendidos", ...new Set(PRODUCTOS.map(p => p.cat))]; }
 function listaFiltrada(S){
   const q = $("q").value.trim().toLowerCase();
   return PRODUCTOS.filter(p => {
@@ -233,11 +238,12 @@ function listaFiltrada(S){
     const r = quedan(S, p.id), llev = (S[p.id] || {}).llevado || 0;
     if(filtro === "En stand") return r > 0;
     if(filtro === "Agotados") return llev > 0 && r <= 0;
+    if(filtro === "Más vendidos") return ((S[p.id] || {}).vendido || 0) > 0;
     if(filtro === "Todos") return true;
     return p.cat === filtro;
-  }).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }).sort((a, b) => filtro === "Más vendidos" ? S[b.id].vendido - S[a.id].vendido : a.nombre.localeCompare(b.nombre));
 }
-function qClase(r){ return r <= 0 ? "no" : ""; }
+function qClase(r, llev){ return r <= 0 ? "no" : (r === 1 && llev > 1) ? "poco" : ""; }
 
 function render(){
   if(!$("app") || $("app").hidden) return;
@@ -255,13 +261,15 @@ function pintarVender(C){
   const ps = listaFiltrada(C.S), oculto = LS.get("gx_feria_ayuda", false);
   $("tVender").innerHTML = kpis(C) + (oculto ? "" : `<div class="ayuda"><b>¿Cómo se usa?</b><ol><li>Toca el producto que vendiste</li><li>Elige cantidad y cómo pagó el cliente</li><li>Toca <b>Registrar</b> (si te equivocas, toca <b>Deshacer</b>)</li></ol><button id="okAyuda" class="rojo">Entendido</button></div>`)
     + ps.map(p => { const r = quedan(C.S, p.id);
-    return `<div class="item" data-v="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta"><span class="precio">${usd(p.precio)}</span> · ${esc(p.cat)}</div></div><div class="right"><div class="q ${qClase(r)}">${r}<small>quedan</small></div><span class="vb ${r <= 0 ? "gris" : ""}">${r <= 0 ? "Agotado" : "Vender"}</span></div></div>`; }).join("")
+    return `<div class="item" data-v="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta"><span class="precio">${usd(p.precio)}</span> · ${esc(p.cat)}</div></div><div class="right"><div class="q ${qClase(r, (C.S[p.id] || {}).llevado)}">${r}<small>quedan</small></div><span class="vb ${r <= 0 ? "gris" : ""}">${r <= 0 ? "Agotado" : "Vender"}</span></div></div>`; }).join("")
     || `<p class="hint">No hay productos en esta vista. Prueba el filtro <b>Todos</b>.</p>`;
 }
 function pintarStock(C){
-  const ps = listaFiltrada(C.S);
-  $("tStock").innerHTML = `<p class="hint">Aquí controlas cuántas unidades llevaste al stand. <b>Toca un producto</b> para cambiar la cantidad, reponer o dar de baja.</p><div class="leyenda"><span>Producto</span><span><span>Llevé</span><span>Vendí</span><span>Quedan</span></span></div>` + ps.map(p => { const s = C.S[p.id] || {llevado:0, vendido:0}, r = s.llevado - s.vendido;
-    return `<div class="item" data-s="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="meta">${esc(p.cat)}</div></div><div class="cols"><div class="q">${s.llevado}</div><div class="q">${s.vendido}</div><div class="q rest ${qClase(r)}">${r}</div></div></div>`; }).join("");
+  const ps = listaFiltrada(C.S), reales = PRODUCTOS.filter(p => p.id !== REGALO.id);
+  const uds = reales.reduce((a, p) => a + Math.max(0, quedan(C.S, p.id)), 0), enStand = reales.filter(p => quedan(C.S, p.id) > 0).length, agot = reales.filter(p => (C.S[p.id] || {}).llevado > 0 && quedan(C.S, p.id) <= 0).length;
+  $("tStock").innerHTML = `<div class="kpis"><div class="kpi"><b>${enStand}</b><span>Productos en stand</span></div><div class="kpi"><b>${uds}</b><span>Unidades</span></div><div class="kpi"><b>${agot}</b><span>Agotados</span></div></div>
+    <p class="hint">Usa <b>−</b> y <b>+</b> para corregir lo que queda en el stand. Toca el nombre para <b>contar</b> y poner la cantidad exacta.</p>` + ps.map(p => { const s = C.S[p.id] || {llevado:0, vendido:0}, r = s.llevado - s.vendido;
+    return `<div class="item" data-s="${esc(p.id)}"><img src="${esc(foto(p))}" alt="" loading="lazy"><div><div class="nom">${esc(p.nombre)}</div><div class="sub">Llevé ${s.llevado} · Vendí ${s.vendido}</div></div><div class="step2"><button data-adj="-1" data-id="${esc(p.id)}">−</button><div class="q ${qClase(r, s.llevado)}">${r}<small>quedan</small></div><button class="mas" data-adj="1" data-id="${esc(p.id)}">+</button></div></div>`; }).join("") || `<p class="hint">No hay productos en esta vista.</p>`;
 }
 function pintarVentas(C){
   const v = C.movs.filter(m => m.tipo === "venta").reverse();
@@ -329,14 +337,12 @@ function hojaVenta(id){
 }
 function hojaStock(id){
   const C = calcular(), p = PRODUCTOS.find(x => x.id === id), s = C.S[id] || {llevado:0, vendido:0}, r = s.llevado - s.vendido;
-  abrirSheet(`<h3>${esc(p.nombre)}</h3><div class="meta">Llevo ${s.llevado} · vendí ${s.vendido} · quedan ${r}</div>
-    <label>Fijar unidades que llevo al evento</label><div class="row"><input id="fij" type="number" inputmode="numeric" min="0" value="${s.llevado}"><button class="rojo" id="fijar">Guardar</button></div>
-    <label>O ajustar</label><div class="row"><button id="p1">+1 repuse</button><button id="m1">−1 baja / daño</button></div>
+  abrirSheet(`<h3>${esc(p.nombre)}</h3><div class="meta">Llevé ${s.llevado} · vendí ${s.vendido} · quedan ${r}</div>
+    <label>Conteo real: ¿cuántas quedan ahora en el stand?</label><div class="row"><input id="fij" type="number" inputmode="numeric" min="0" value="${Math.max(0, r)}"><button class="rojo" id="fijar">Guardar</button></div>
+    <p class="hint" style="margin:0">Úsalo si contaste y no coincide. Queda registrado como ajuste.</p>
     <button id="cancel">Cerrar</button>`);
   $("cancel").onclick = cerrarSheet;
-  $("fijar").onclick = () => { const v = Math.max(0, Math.floor(+$("fij").value || 0)), d = v - s.llevado; if(d) nuevoMov({tipo:"ajuste", pid:id, n:d, nota:"fijar a " + v}); cerrarSheet(); };
-  $("p1").onclick = () => { nuevoMov({tipo:"ajuste", pid:id, n:1, nota:"reposición"}); cerrarSheet(); };
-  $("m1").onclick = () => { nuevoMov({tipo:"ajuste", pid:id, n:-1, nota:"baja / daño"}); cerrarSheet(); };
+  $("fijar").onclick = () => { const v = Math.max(0, Math.floor(+$("fij").value || 0)), d = v - r; if(d) nuevoMov({tipo:"ajuste", pid:id, n:d, nota:"conteo: quedan " + v}); cerrarSheet(); };
 }
 function anular(ref){ if(calcular().anul.has(ref)) return; nuevoMov({tipo:"anula", ref}); }
 
@@ -364,7 +370,7 @@ $("nav").addEventListener("click", e => { const b = e.target.closest("button[dat
 $("chips").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if(b){ filtro = b.dataset.c; render(); } });
 $("q").addEventListener("input", render);
 $("tVender").addEventListener("click", e => { if(e.target.id === "okAyuda"){ LS.set("gx_feria_ayuda", true); return render(); } const i = e.target.closest("[data-v]"); if(i) hojaVenta(i.dataset.v); });
-$("tStock").addEventListener("click", e => { const i = e.target.closest("[data-s]"); if(i) hojaStock(i.dataset.s); });
+$("tStock").addEventListener("click", e => { const a = e.target.closest("[data-adj]"); if(a){ nuevoMov({tipo:"ajuste", pid:a.dataset.id, n:+a.dataset.adj, nota:"ajuste rápido"}); return; } const i = e.target.closest("[data-s]"); if(i) hojaStock(i.dataset.s); });
 $("tVentas").addEventListener("click", e => { if(e.target.id === "csv") return descargarCSV(); const b = e.target.closest("[data-anular]"); if(b && confirm("¿Anular esta venta? El producto vuelve al stock.")) anular(b.dataset.anular); });
 $("tCierre").addEventListener("click", e => { if(e.target.id === "copiar") copiarResumen(); if(e.target.id === "csv2") descargarCSV(); if(e.target.id === "salir") salir(""); });
 
