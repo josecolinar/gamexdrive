@@ -136,6 +136,19 @@ const EVENTO = "gambare-2026-12-05";            // cambia esto para empezar un e
 const EVENTO_NOMBRE = "Gambare Fest";
 const STOCK_INICIAL = 1;                        // unidades de cada producto que se llevan al stand (ajusta cada uno en la pestaña Stock)
 const PRECIOS_EVENTO = {"44":10, "61":3};              // precios especiales solo para el stand: id del producto → precio en divisas (44 = Peluche Johnny Joestar, 61 = Chopper miniblocks)
+// Productos que solo existen en el stand (no están en la web). cant = unidades que llevas. Sin foto.
+const EXTRAS = [
+  {id:"e1",  nombre:"Funko Thor",                   cat:"Funkos",       precio:15, cant:2},
+  {id:"e2",  nombre:"Funko Thor (Jane Foster)",     cat:"Funkos",       precio:15, cant:2},
+  {id:"e3",  nombre:"Funko Kamala Khan",            cat:"Funkos",       precio:15, cant:1},
+  {id:"e4",  nombre:"Funko Kakashi (genérico)",     cat:"Funkos",       precio:10, cant:1},
+  {id:"e5",  nombre:"Funko Vulture (grande)",       cat:"Funkos",       precio:30, cant:1},
+  {id:"e6",  nombre:"Funko Batman Who Laughs",      cat:"Funkos",       precio:10, cant:1},
+  {id:"e7",  nombre:"Figurita chibi Demon Slayer",  cat:"Figuras",      precio:4,  cant:1},
+  {id:"e8",  nombre:"Gengar impreso en 3D",         cat:"Impresión 3D", precio:8,  cant:1},
+  {id:"e9",  nombre:"Cthulhu (raro)",               cat:"Figuras",      precio:10, cant:1},
+  {id:"e10", nombre:"Toallas",                      cat:"Otros",        precio:3,  cant:1},
+];
 const BCV = 1.12;                               // precio a tasa BCV = precio en divisas × 1,12 (igual que la web)
 const PAGOS = ["Divisas efectivo", "Zelle", "Pago móvil", "Otro"];
 const REGALO = { id:"regalo", nombre:"Mini regalo (llavero Game Boy Color)", cat:"Regalos", precio:0, fotos:[] };
@@ -165,7 +178,7 @@ async function cargarCatalogo(){
     PRODUCTOS = arr.filter(p => !p.pausado).map(p => ({id:String(p.id), nombre:p.nombre, cat:p.cat, precio:PRECIOS_EVENTO[String(p.id)] ?? (Number(p.precio) || 0), fotos:p.fotos || (p.img ? [p.img] : [])}));
     LS.set("gx_feria_cat", PRODUCTOS);
   }catch(e){ PRODUCTOS = LS.get("gx_feria_cat", []); if(!PRODUCTOS.length) throw e; }
-  PRODUCTOS.push(REGALO);
+  PRODUCTOS.push(...EXTRAS.map(e => ({...e, fotos:[]})), REGALO);
 }
 
 /* ============ Movimientos y cálculo ============
@@ -180,7 +193,7 @@ function todos(){
 function calcular(){
   const movs = todos(), anul = new Set(movs.filter(m => m.tipo === "anula").map(m => m.ref));
   const S = {}; // pid → {llevado, vendido, ingreso}
-  for(const p of PRODUCTOS) S[p.id] = {llevado:p.id === REGALO.id ? 0 : STOCK_INICIAL, vendido:0, ingreso:0};
+  for(const p of PRODUCTOS) S[p.id] = {llevado:p.id === REGALO.id ? 0 : (p.cant ?? STOCK_INICIAL), vendido:0, ingreso:0};
   const get = id => S[id] || (S[id] = {llevado:0, vendido:0, ingreso:0});
   for(const m of movs){
     if(m.tipo === "anula" || anul.has(m.id)) continue;
