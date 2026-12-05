@@ -149,6 +149,7 @@ const EXTRAS = [
   {id:"e9",  nombre:"Cthulhu (raro)",               cat:"Figuras",      precio:10, cant:1},
   {id:"e10", nombre:"Toallas",                      cat:"Otros",        precio:3,  cant:1},
 ];
+const SIN_LLEVAR = ["30", "31"];                // productos que NO llevaste al evento (quedan en 0 y al final de la lista): 30 y 31 = bases de control One Piece
 const BCV = 1.12;                               // precio a tasa BCV = precio en divisas × 1,12 (igual que la web)
 const PAGOS = ["Divisas efectivo", "Zelle", "Pago móvil", "Otro"];
 const REGALO = { id:"regalo", nombre:"Mini regalo (llavero Game Boy Color)", cat:"Regalos", precio:0, fotos:[] };
@@ -193,7 +194,7 @@ function todos(){
 function calcular(){
   const movs = todos(), anul = new Set(movs.filter(m => m.tipo === "anula").map(m => m.ref));
   const S = {}; // pid → {llevado, vendido, ingreso}
-  for(const p of PRODUCTOS) S[p.id] = {llevado:p.id === REGALO.id ? 0 : (p.cant ?? STOCK_INICIAL), vendido:0, ingreso:0};
+  for(const p of PRODUCTOS) S[p.id] = {llevado:p.id === REGALO.id ? 0 : (SIN_LLEVAR.includes(p.id) ? 0 : (p.cant ?? STOCK_INICIAL)), vendido:0, ingreso:0};
   const get = id => S[id] || (S[id] = {llevado:0, vendido:0, ingreso:0});
   for(const m of movs){
     if(m.tipo === "anula" || anul.has(m.id)) continue;
@@ -255,7 +256,7 @@ function listaFiltrada(S){
     if(filtro === "Más vendidos") return ((S[p.id] || {}).vendido || 0) > 0;
     if(filtro === "Todos") return true;
     return p.cat === filtro;
-  }).sort((a, b) => filtro === "Más vendidos" ? S[b.id].vendido - S[a.id].vendido : a.nombre.localeCompare(b.nombre));
+  }).sort((a, b) => filtro === "Más vendidos" ? S[b.id].vendido - S[a.id].vendido : (SIN_LLEVAR.includes(a.id) - SIN_LLEVAR.includes(b.id)) || a.nombre.localeCompare(b.nombre));
 }
 function qClase(r, llev){ return r <= 0 ? "no" : (r === 1 && llev > 1) ? "poco" : ""; }
 
