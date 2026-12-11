@@ -78,3 +78,5 @@ Viven en `EXTRAS` y `PRECIOS_EVENTO` dentro de `evento-inventario.html`. Si más
 - Precios especiales solo en el stand: Peluche Johnny Joestar $10 (web $16) · Chopper miniblocks $3 (web $2,52)
 
 - Gambare Fest: solo se vendió Guardianes de la Galaxia PS5 (marcado agotado en la web, 6/12)
+
+- 11/12: Abyss Eye (16) y los dos Guts (90, 94) pasaron a disponibles; Mid-Autumn (88), ETB 30th (95) y Booster Box 30th (17) pausadas. Solo queda en preventa el Booster Bundle (108).
