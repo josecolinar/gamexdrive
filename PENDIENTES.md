@@ -83,3 +83,4 @@ Viven en `EXTRAS` y `PRECIOS_EVENTO` dentro de `evento-inventario.html`. Si más
 
 - 12/12: Booster Box china (17) vendida. Pokémon ya disponibles (ETB 95 y Booster Bundle 108 sin preventa). Booster Bundle con 15% por Navidad ($76,50, caja con daños). Mid-Autumn (88) sigue pausada.
 - 12/12: ETB 30th (95) vendida (agotada).
+- 12/12: Descuento Navidad -15% activado en toda la web (CONFIG.navidad en index.html, del 12 al 25 de diciembre; excluye Gift Cards; no se acumula con GAMEX10). Para apagarlo: borrar la línea navidad o cambiar 'hasta'.
